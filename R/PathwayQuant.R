@@ -323,6 +323,7 @@ PathwayQuant=function(expression_accession_vector,
       assign(paste0(gsub("_.*$","",names(expList)[1]),"_result"),result)
     }else{
       print("Genesets are not processed for merging.")
+      assign(paste0(modified_vector[j],"_result"),result)
     }
   }
   print("Start screening genes.")
@@ -502,6 +503,11 @@ PathwayQuant=function(expression_accession_vector,
       pmatrix_DN=critical_score[critical_score$critical_score>top_threshold,,drop=F]
     }
     Element_DN=as.character(rownames(pmatrix_DN))
+    if(length(Element_DN)==0){
+      stop(sprintf("No gene passed the final selection (top_genes = %s, top_threshold = %s). The critical score is -log10 of the combined p-value and normally spans 0-30, so a large top_threshold keeps nothing; lower it or use `top_genes`.",
+                   if(is.null(top_genes)) "NULL" else top_genes,
+                   if(is.null(top_threshold)) "NULL" else top_threshold))
+    }
     update_inhibition_geneset=list()
     inhibition_geneset=padded_list
     for (mi in 1:length(names(inhibition_geneset))){
@@ -520,6 +526,11 @@ PathwayQuant=function(expression_accession_vector,
       pmatrix_UP=critical_score[critical_score$critical_score>top_threshold,,drop=F]
     }
     Element_UP=as.character(rownames(pmatrix_UP))
+    if(length(Element_UP)==0){
+      stop(sprintf("No gene passed the final selection (top_genes = %s, top_threshold = %s). The critical score is -log10 of the combined p-value and normally spans 0-30, so a large top_threshold keeps nothing; lower it or use `top_genes`.",
+                   if(is.null(top_genes)) "NULL" else top_genes,
+                   if(is.null(top_threshold)) "NULL" else top_threshold))
+    }
     update_activation_geneset=list()
     activation_geneset=padded_list
     for (ma in 1:length(names(activation_geneset))){
@@ -539,6 +550,9 @@ PathwayQuant=function(expression_accession_vector,
     })
   ]
   GENE_SETS = GENE_SETS[!duplicated(lapply(GENE_SETS, sort))]
+  if(length(GENE_SETS)==0){
+    stop("No gene set is left after intersecting the de novo sets with the selected genes; check `top_threshold` and `top_genes`, or lower `min_genes`.")
+  }
   update_GENE_SETS=list()
   for (i in 1:length(names(GENE_SETS))){
     colup=GENE_SETS[[i]]
