@@ -650,12 +650,17 @@ PathwayQuant=function(expression_accession_vector,
     update_GENE_SETS_disjunction = aux.merge(gsets = update_GENE_SETS, minjac = similarity_threshold, linkage_method=linkage)
     update_GENE_SETS_disjunction=update_GENE_SETS_disjunction[!duplicated(lapply(update_GENE_SETS_disjunction, sort))]
   }
-  update_GENE_SETS_disjunction=update_GENE_SETS_disjunction[sapply(update_GENE_SETS_disjunction,length) >= min_genes]
+  sizes_before=sapply(update_GENE_SETS_disjunction,length)
+  update_GENE_SETS_disjunction=update_GENE_SETS_disjunction[sizes_before >= min_genes]
+  if(length(update_GENE_SETS_disjunction)==0){
+    stop(sprintf("No gene set has at least `min_genes` = %d gene(s) after deduplication; the largest merged set has %d. Lower `min_genes`, or widen the selection with a larger `top_genes` (or a lower `top_threshold`).",
+                 min_genes, if(length(sizes_before)) max(sizes_before) else 0L))
+  }
   if(alternative=="greater"){
-    names(update_GENE_SETS_disjunction)=paste0("PAGS", 1:length(update_GENE_SETS_disjunction), "_pos")
+    names(update_GENE_SETS_disjunction)=paste0("PAGS", seq_along(update_GENE_SETS_disjunction), "_pos")
   }
   if(alternative=="less"){
-    names(update_GENE_SETS_disjunction)=paste0("PIGS", 1:length(update_GENE_SETS_disjunction), "_neg")
+    names(update_GENE_SETS_disjunction)=paste0("PIGS", seq_along(update_GENE_SETS_disjunction), "_neg")
   }
   if(magnitude){
     output=list(update_GENE_SETS_disjunction,pmatrix,logFCmatrix,critical_score)
